@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="东尼灵策宠物助手">
+  <defs>
+    <mask id="wrench-shape" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="black" />
+      <g transform="rotate(24 660 522)" fill="white">
+        <rect x="616" y="322" width="88" height="438" rx="44" />
+        <circle cx="660" cy="326" r="112" />
+        <circle cx="660" cy="748" r="58" />
+      </g>
+      <g transform="rotate(24 660 522)" fill="black">
+        <circle cx="660" cy="326" r="51" />
+        <path d="M660 190H810V338H660Z" />
+        <circle cx="660" cy="748" r="24" />
+      </g>
+    </mask>
+  </defs>
+
+  <rect x="48" y="48" width="928" height="928" rx="224" fill="#151811" />
+  <rect x="82" y="82" width="860" height="860" rx="190" fill="none" stroke="#D8FF71" stroke-width="52" />
+
+  <path d="M407 232C309 232 238 412 238 550C238 696 309 790 407 790C505 790 576 696 576 550C576 412 505 232 407 232Z" fill="#F3F5EA" />
+  <rect width="1024" height="1024" fill="#D8FF71" mask="url(#wrench-shape)" />
+</svg>

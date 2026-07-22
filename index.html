@@ -1,0 +1,350 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#11130f" />
+  <meta name="description" content="东尼灵策宠物助手——把桌面宠物变成可以执行办公、定时、提醒和图片处理任务的 Windows 助手。" />
+  <title>东尼灵策宠物助手｜让桌面宠物真正开始工作</title>
+  <link rel="icon" type="image/svg+xml" href="./app-icon.svg" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11130f;
+      --panel: #181b16;
+      --panel-2: #20231d;
+      --line: rgba(240, 245, 230, .11);
+      --text: #f1f3e9;
+      --muted: #999f91;
+      --accent: #d8ff71;
+      --accent-ink: #171c0e;
+      --mint: #85e0c3;
+      --orange: #ff9c6a;
+      font-family: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+      background: var(--bg);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; color: var(--text); background: var(--bg); overflow-x: hidden; }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 78% 8%, rgba(216,255,113,.08), transparent 25%),
+        radial-gradient(circle at 10% 34%, rgba(133,224,195,.05), transparent 22%),
+        linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+      background-size: auto, auto, 48px 48px, 48px 48px;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    .wrap { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--line); background: rgba(17,19,15,.82); backdrop-filter: blur(18px); }
+    .nav { min-height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand img { width: 38px; height: 38px; }
+    .brand strong, .brand small { display: block; }
+    .brand strong { font-size: 14px; letter-spacing: .06em; }
+    .brand small { margin-top: 4px; color: var(--muted); font-size: 9px; }
+    .nav-links { display: flex; align-items: center; gap: 26px; color: var(--muted); font-size: 12px; }
+    .nav-links a:hover { color: var(--text); }
+
+    .button { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 0 17px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel); color: var(--text); font-size: 12px; font-weight: 700; transition: transform .18s ease, border-color .18s ease, background .18s ease; }
+    .button:hover { transform: translateY(-2px); border-color: rgba(216,255,113,.35); }
+    .button.primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+    .button.primary:hover { background: #e1ff91; }
+    .button svg { width: 16px; height: 16px; }
+
+    .hero { min-height: 710px; display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 60px; padding: 92px 0 74px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); font: 700 10px/1 "Bahnschrift", sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px rgba(216,255,113,.08); }
+    h1 { max-width: 600px; margin: 25px 0 23px; font-size: clamp(46px, 6.4vw, 82px); line-height: .98; letter-spacing: -.055em; }
+    h1 span { color: var(--accent); }
+    .hero-copy > p { max-width: 570px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.9; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 31px; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 24px; color: #747b6f; font-size: 10px; }
+    .hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
+    .hero-meta i { width: 5px; height: 5px; border-radius: 50%; background: var(--mint); }
+
+    .desktop-demo { position: relative; min-height: 500px; border: 1px solid var(--line); border-radius: 24px; overflow: hidden; background: linear-gradient(145deg, #253027, #172019 58%, #1d251b); box-shadow: 0 40px 110px rgba(0,0,0,.36); }
+    .desktop-demo::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 72% 18%, rgba(200,239,178,.2), transparent 32%), linear-gradient(120deg, transparent, rgba(255,255,255,.025)); }
+    .demo-bar { height: 47px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border-bottom: 1px solid rgba(255,255,255,.08); background: rgba(17,20,15,.68); color: var(--muted); font-size: 9px; }
+    .demo-bar b { color: var(--accent); font-weight: 600; }
+    .demo-time { position: absolute; left: 30px; top: 78px; }
+    .demo-time span, .demo-time strong, .demo-time small { display: block; }
+    .demo-time span { color: #b4bbad; font-size: 9px; }
+    .demo-time strong { margin-top: 7px; font: 300 43px/1 "Bahnschrift", sans-serif; }
+    .demo-time small { margin-top: 6px; color: var(--muted); font-size: 9px; }
+    .demo-pet { position: absolute; width: 108px; filter: drop-shadow(0 16px 14px rgba(0,0,0,.27)); animation: float 3.2s ease-in-out infinite; }
+    .demo-pet.cat { left: 18%; bottom: 55px; width: 130px; }
+    .demo-pet.jelly { left: 47%; top: 155px; width: 92px; animation-delay: -.8s; }
+    .demo-pet.robot { right: 13%; bottom: 64px; width: 112px; animation-delay: -1.5s; }
+    .demo-pet.dragon { right: 15%; top: 110px; width: 93px; animation-delay: -2.1s; }
+    .count-chip { position: absolute; left: 45%; top: 120px; display: flex; align-items: center; gap: 7px; padding: 8px 12px; border: 1px solid rgba(216,255,113,.4); border-radius: 999px; background: rgba(17,21,15,.92); color: var(--accent); font: 700 15px/1 "Bahnschrift", sans-serif; }
+    .count-chip span { color: var(--muted); font: 500 8px/1 "Microsoft YaHei UI", sans-serif; }
+    .demo-panel { position: absolute; right: 18px; bottom: 18px; width: 225px; padding: 13px; border: 1px solid rgba(255,255,255,.12); border-radius: 15px; background: rgba(20,24,18,.9); backdrop-filter: blur(14px); }
+    .demo-panel > span { color: var(--muted); font-size: 8px; }
+    .demo-panel strong { display: block; margin: 7px 0 10px; font-size: 12px; }
+    .demo-steps { display: grid; gap: 5px; }
+    .demo-steps i { display: flex; align-items: center; min-height: 29px; padding: 0 8px; border-radius: 7px; background: rgba(255,255,255,.045); color: #cbd2c4; font-size: 8px; font-style: normal; }
+    @keyframes float { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-10px) rotate(1deg); } }
+
+    .strip { border-block: 1px solid var(--line); background: rgba(255,255,255,.015); }
+    .strip-inner { min-height: 68px; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; }
+    .strip span { text-align: center; color: var(--muted); font: 600 10px/1 "Bahnschrift", "Microsoft YaHei UI", sans-serif; letter-spacing: .05em; }
+    .strip b { color: var(--accent); }
+
+    section { scroll-margin-top: 90px; }
+    .section { padding: 112px 0; }
+    .section-head { display: grid; grid-template-columns: .7fr 1.3fr; gap: 50px; align-items: end; margin-bottom: 42px; }
+    .section-head h2 { margin: 14px 0 0; font-size: clamp(32px, 4.2vw, 54px); line-height: 1.08; letter-spacing: -.045em; }
+    .section-head p { max-width: 600px; justify-self: end; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
+
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+    .feature { min-height: 245px; padding: 27px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: rgba(24,27,22,.64); transition: background .2s ease, transform .2s ease; }
+    .feature:hover { background: var(--panel); transform: translateY(-3px); }
+    .feature-no { display: flex; align-items: center; justify-content: space-between; color: var(--accent); font: 700 9px/1 "Bahnschrift", sans-serif; letter-spacing: .14em; }
+    .feature-no i { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 9px; background: rgba(216,255,113,.08); color: var(--accent); font-size: 15px; font-style: normal; }
+    .feature h3 { margin: 47px 0 11px; font-size: 18px; }
+    .feature p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.75; }
+
+    .product-screen { position: relative; border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--panel); box-shadow: 0 28px 80px rgba(0,0,0,.3); }
+    .product-screen img { width: 100%; aspect-ratio: 16/9; object-fit: cover; object-position: top center; }
+    .screen-top { height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 9px; }
+    .screen-dots { display: flex; gap: 5px; }.screen-dots i { width: 7px; height: 7px; border-radius: 50%; background: #3c4238; }.screen-dots i:first-child { background: var(--accent); }
+    .screen-caption { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 19px 21px; border-top: 1px solid var(--line); }
+    .screen-caption strong, .screen-caption small { display: block; }.screen-caption strong { font-size: 12px; }.screen-caption small { margin-top: 5px; color: var(--muted); font-size: 9px; }
+    .screen-tabs { display: flex; gap: 6px; }.screen-tabs button { min-height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel-2); color: var(--muted); font-size: 9px; cursor: pointer; }.screen-tabs button.active { border-color: rgba(216,255,113,.35); color: var(--accent); background: rgba(216,255,113,.07); }
+
+    .tools { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .tool-card { min-height: 470px; display: grid; grid-template-rows: 280px 1fr; border: 1px solid var(--line); border-radius: 19px; overflow: hidden; background: var(--panel); }
+    .tool-image { position: relative; overflow: hidden; background: #d9d5d0; }
+    .tool-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .45s ease; }
+    .tool-card:hover .tool-image img { transform: scale(1.035); }
+    .tool-tag { position: absolute; left: 16px; top: 16px; padding: 7px 10px; border-radius: 999px; background: rgba(17,19,15,.86); color: var(--accent); font: 700 8px/1 "Bahnschrift", sans-serif; letter-spacing: .12em; }
+    .tool-body { padding: 24px; }
+    .tool-body h3 { margin: 0 0 9px; font-size: 25px; }
+    .tool-body p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.75; }
+    .tool-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
+    .tool-list span { padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; color: #c9cfc2; font-size: 8px; }
+
+    .download-section { padding: 112px 0 80px; }
+    .download-card { position: relative; overflow: hidden; display: grid; grid-template-columns: 1.25fr .75fr; gap: 50px; align-items: center; padding: 58px; border: 1px solid rgba(216,255,113,.22); border-radius: 25px; background: linear-gradient(135deg, rgba(216,255,113,.09), rgba(24,27,22,.94) 48%); }
+    .download-card::after { content: ""; position: absolute; right: -80px; top: -100px; width: 340px; height: 340px; border: 1px solid rgba(216,255,113,.12); border-radius: 50%; box-shadow: 0 0 0 42px rgba(216,255,113,.025), 0 0 0 86px rgba(216,255,113,.018); }
+    .download-card h2 { margin: 17px 0 14px; font-size: clamp(34px, 5vw, 58px); line-height: 1.03; letter-spacing: -.045em; }
+    .download-card p { max-width: 610px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+    .download-actions { display: grid; gap: 9px; margin-top: 26px; max-width: 420px; }
+    .download-actions .button { min-height: 50px; }
+    .download-info { position: relative; z-index: 1; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: rgba(17,19,15,.72); }
+    .download-info div { display: flex; justify-content: space-between; gap: 20px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+    .download-info div:last-child { border-bottom: 0; }.download-info b { color: var(--text); font-weight: 600; text-align: right; }
+    .install-note { margin-top: 14px; color: #7f8679; font-size: 9px; line-height: 1.65; }
+
+    footer { border-top: 1px solid var(--line); }
+    .footer { min-height: 105px; display: flex; align-items: center; justify-content: space-between; gap: 30px; color: var(--muted); font-size: 9px; }
+    .footer-brand { display: flex; align-items: center; gap: 9px; }.footer-brand img { width: 27px; height: 27px; }.footer-brand b { color: var(--text); font-size: 11px; }
+
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media (max-width: 900px) {
+      .nav-links a:not(.nav-download) { display: none; }
+      .hero { grid-template-columns: 1fr; gap: 48px; padding-top: 70px; }
+      .desktop-demo { min-height: 470px; }
+      .section-head { grid-template-columns: 1fr; gap: 18px; }
+      .section-head p { justify-self: start; }
+      .feature-grid { grid-template-columns: 1fr 1fr; }
+      .tools { grid-template-columns: 1fr; }
+      .download-card { grid-template-columns: 1fr; padding: 40px; }
+      .download-info { max-width: 500px; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(100% - 24px, 1160px); }
+      .nav { min-height: 62px; }.brand small { display: none; }.nav-download { min-height: 37px; padding: 0 12px; }
+      .hero { min-height: auto; padding: 58px 0; }.hero-copy > p { font-size: 13px; }.hero-actions { display: grid; }.hero-actions .button { width: 100%; }
+      .desktop-demo { min-height: 405px; border-radius: 18px; }.demo-time { left: 20px; top: 66px; }.demo-time strong { font-size: 34px; }.demo-pet.cat { left: 7%; width: 105px; }.demo-pet.jelly { left: 42%; top: 150px; width: 72px; }.demo-pet.dragon { right: 6%; width: 76px; }.demo-pet.robot { right: 8%; width: 88px; }.demo-panel { width: 185px; right: 10px; bottom: 10px; }.count-chip { left: 35%; top: 114px; }
+      .strip-inner { grid-template-columns: 1fr 1fr; padding: 15px 0; gap: 17px; }.strip span:last-child { grid-column: 1/-1; }
+      .section { padding: 82px 0; }.feature-grid { grid-template-columns: 1fr; }.feature { min-height: 210px; }.feature h3 { margin-top: 34px; }
+      .screen-caption { align-items: flex-start; flex-direction: column; }.screen-tabs { width: 100%; overflow-x: auto; }.screen-tabs button { flex: 0 0 auto; }
+      .tool-card { min-height: 420px; grid-template-rows: 240px 1fr; }.download-section { padding-top: 80px; }.download-card { padding: 29px 23px; border-radius: 19px; }
+      .footer { align-items: flex-start; flex-direction: column; justify-content: center; padding: 26px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } .reveal { opacity: 1; transform: none; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav wrap" aria-label="主导航">
+      <a class="brand" href="#top" aria-label="返回首页">
+        <img src="./app-icon.svg" alt="东尼灵策宠物助手图标" />
+        <span><strong>东尼灵策</strong><small>宠物助手工坊</small></span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">主要功能</a>
+        <a href="#preview">软件界面</a>
+        <a href="#tools">图片工具</a>
+        <a class="button primary nav-download" href="https://github.com/zhu18243351918-stack/mori-pet-studio/releases/latest/download/MoriPetStudio-Windows-Setup.exe" download>下载 Windows 版</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="hero-copy reveal">
+        <span class="eyebrow">Windows Desktop Companion · v0.3.0</span>
+        <h1>让桌面宠物<br /><span>真正开始工作</span></h1>
+        <p>不只是会动的装饰。给每只宠物绑定一组办公软件、素材网址、定时任务、消息提醒或图片工具，让它们成为各自负责一项工作的桌面助手。</p>
+        <div class="hero-actions">
+          <a class="button primary" href="https://github.com/zhu18243351918-stack/mori-pet-studio/releases/latest/download/MoriPetStudio-Windows-Setup.exe" download>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14" /></svg>
+            下载安装版 · 10.0 MB
+          </a>
+          <a class="button" href="#features">查看全部功能</a>
+        </div>
+        <div class="hero-meta"><span><i></i>Windows 10 / 11</span><span><i></i>本地运行</span><span><i></i>无需云端模型</span><span><i></i>最多 10 只宠物</span></div>
+      </div>
+
+      <div class="desktop-demo reveal" aria-label="桌面宠物功能示意图">
+        <div class="demo-bar"><span>桌面实时预览</span><b>4 只宠物运行中</b></div>
+        <div class="demo-time"><span>周三 · 7月22日</span><strong>13:48</strong><small>上海 · 28° 多云</small></div>
+        <div class="count-chip"><span>倒计时</span>24:36</div>
+        <img class="demo-pet cat" src="./cat.png" alt="办公宠物米柑" />
+        <img class="demo-pet jelly" src="./jelly.png" alt="消息提醒宠物露露" />
+        <img class="demo-pet robot" src="./robot-dog.png" alt="专注工作宠物波特" />
+        <img class="demo-pet dragon" src="./dragon.png" alt="创意素材宠物紫紫" />
+        <div class="demo-panel"><span>米柑 · 办公集合</span><strong>一键进入工作状态</strong><div class="demo-steps"><i>01 · 打开 Word 与 Excel</i><i>02 · 打开飞书和素材网址</i><i>03 · 启动 25 分钟倒计时</i></div></div>
+      </div>
+    </section>
+
+    <div class="strip">
+      <div class="strip-inner wrap"><span><b>10</b> 只桌面宠物</span><span><b>600%</b> 自由缩放</span><span><b>2D / 3D</b> 角色导入</span><span><b>本地</b> 图片处理</span><span><b>免费</b> 轻量同步</span></div>
+    </div>
+
+    <section class="section wrap" id="features">
+      <div class="section-head reveal">
+        <div><span class="eyebrow">Core Features</span><h2>一个宠物，<br />负责一类工作</h2></div>
+        <p>你可以把宠物分成办公助手、消息管家、专注搭档和创意助手。点击宠物、定时触发或收到消息时，它会执行对应的功能并记录完成情况。</p>
+      </div>
+      <div class="feature-grid reveal">
+        <article class="feature"><div class="feature-no">01 / DESKTOP<i>↗</i></div><h3>多宠物桌面悬浮</h3><p>桌面同时存在最多 10 只宠物，可自由拖动、右键操作，并通过滑杆或鼠标滚轮在 45%～600% 之间调节大小。</p></article>
+        <article class="feature"><div class="feature-no">02 / WORKFLOW<i>⚡</i></div><h3>一键执行功能集合</h3><p>一次打开多款办公软件、文件夹和多个网址。让不同宠物分别负责办公、素材整理、专注工作等任务。</p></article>
+        <article class="feature"><div class="feature-no">03 / AUTOMATION<i>◷</i></div><h3>定时与倒计时</h3><p>可在指定时间自动打开程序、网页、文件或播放音乐；倒计时显示在宠物头顶，点击宠物或时间即可暂停和继续。</p></article>
+        <article class="feature"><div class="feature-no">04 / NOTICE<i>●</i></div><h3>系统消息提醒</h3><p>绑定 Windows 系统通知、网页事件或 Webhook。来消息时宠物可以挥手、跳跃、奔跑或弹出提醒对话框。</p></article>
+        <article class="feature"><div class="feature-no">05 / MOTION<i>⌁</i></div><h3>动作与宠物素材</h3><p>导入 2D 图片或 3D 角色，管理多角度、多动作素材，可绑定四肢并上传挥手、拍手、跳舞等互动动作。</p></article>
+        <article class="feature"><div class="feature-no">06 / DATA<i>▥</i></div><h3>工作数据分析</h3><p>查看本日、本周、本月完成了什么，统计工作流、自动步骤、专注时间，并记录每只宠物分别帮你做了什么。</p></article>
+      </div>
+    </section>
+
+    <section class="section wrap" id="preview">
+      <div class="section-head reveal">
+        <div><span class="eyebrow">Product Preview</span><h2>把宠物和功能<br />放进同一个工作台</h2></div>
+        <p>工作台用于管理宠物、功能集合、动作素材、定时任务和数据分析；真正的宠物则悬浮在 Windows 桌面上随时待命。</p>
+      </div>
+      <div class="product-screen reveal">
+        <div class="screen-top"><div class="screen-dots"><i></i><i></i><i></i></div><span id="screenLabel">宠物桌面 · 功能集合</span><span>东尼灵策宠物助手</span></div>
+        <img id="productImage" src="./preview.png" alt="东尼灵策宠物助手软件界面" />
+        <div class="screen-caption">
+          <div><strong>深色、安静、专注的桌面工具界面</strong><small>所有主要设置集中管理，每个按钮对应真实可执行的 Windows 功能。</small></div>
+          <div class="screen-tabs" role="tablist" aria-label="切换软件界面预览">
+            <button class="active" data-image="./preview.png" data-label="宠物桌面 · 功能集合">宠物桌面</button>
+            <button data-image="./preview-motion.png" data-label="动作工坊 · 多角度素材">动作工坊</button>
+            <button data-image="./preview-schedule.png" data-label="功能中心 · 定时自动化">定时任务</button>
+            <button data-image="./preview-analytics.png" data-label="数据分析 · 宠物贡献">数据分析</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="tools">
+      <div class="section-head reveal">
+        <div><span class="eyebrow">Special Pets</span><h2>宠物商城里的<br />本地图片工具</h2></div>
+        <p>图片处理全部在本机进行，不上传云端，也不调用云端模型。领取特殊宠物后，可直接从桌面宠物打开专属工具。</p>
+      </div>
+      <div class="tools reveal">
+        <article class="tool-card">
+          <div class="tool-image"><span class="tool-tag">SPECIAL 01</span><img src="./cutout-king.png" alt="抠图王宠物" /></div>
+          <div class="tool-body"><h3>抠图王</h3><p>一键去除背景，也可使用类似魔棒的选择工具、范围大小调节、橡皮擦和反向橡皮擦精修主体。</p><div class="tool-list"><span>透明 PNG 下载</span><span>选择主体</span><span>魔棒工具</span><span>恢复原图</span></div></div>
+        </article>
+        <article class="tool-card">
+          <div class="tool-image"><span class="tool-tag" style="color:#ffad82">SPECIAL 02</span><img src="./compress-king.png" alt="压缩王宠物" /></div>
+          <div class="tool-body"><h3>压缩王</h3><p>调整图片尺寸和压缩比例，实时查看压缩前后体积，并将处理结果直接下载到电脑。</p><div class="tool-list"><span>JPG / PNG / WebP</span><span>尺寸调整</span><span>质量控制</span><span>本地下载</span></div></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="download-section wrap" id="download">
+      <div class="download-card reveal">
+        <div>
+          <span class="eyebrow">Download for Windows</span>
+          <h2>把你的桌面宠物<br />带回电脑</h2>
+          <p>当前版本仅支持 Windows，不上应用商店、不依赖云端模型。安装后即可使用桌面悬浮、开机启动、系统通知、定时任务和本地图片工具。</p>
+          <div class="download-actions">
+            <a class="button primary" href="https://github.com/zhu18243351918-stack/mori-pet-studio/releases/latest/download/MoriPetStudio-Windows-Setup.exe" download>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14" /></svg>
+              下载 Windows 安装版
+            </a>
+            <a class="button" href="https://github.com/zhu18243351918-stack/mori-pet-studio/releases/latest/download/MoriPetStudio-Windows-Portable.exe" download>下载免安装测试版</a>
+          </div>
+          <p class="install-note">提示：当前免费版本未购买 Windows 代码签名证书。如果 SmartScreen 弹出保护提示，请选择“更多信息”→“仍要运行”。</p>
+        </div>
+        <aside class="download-info" aria-label="安装包信息">
+          <div><span>版本</span><b>0.3.0</b></div>
+          <div><span>系统</span><b>Windows 10 / 11 · 64 位</b></div>
+          <div><span>安装包大小</span><b>10.0 MB</b></div>
+          <div><span>数据处理</span><b>本地优先</b></div>
+          <div><span>SHA-256</span><b style="font-size:8px;word-break:break-all">3FF74F654F4E0D588C0EF2A5C6D8C63F22D92A2B2575DDF1518BAAE1FE50C86A</b></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer wrap">
+      <div class="footer-brand"><img src="./app-icon.svg" alt="" /><b>东尼灵策宠物助手</b></div>
+      <span>Windows only · 本地优先 · 轻量配置云同步</span>
+      <span>© 2026 东尼灵策</span>
+    </div>
+  </footer>
+
+  <script>
+    const tabs = document.querySelectorAll('.screen-tabs button');
+    const productImage = document.getElementById('productImage');
+    const screenLabel = document.getElementById('screenLabel');
+    tabs.forEach((tab) => tab.addEventListener('click', () => {
+      tabs.forEach((item) => item.classList.remove('active'));
+      tab.classList.add('active');
+      productImage.style.opacity = '.25';
+      window.setTimeout(() => {
+        productImage.src = tab.dataset.image;
+        productImage.alt = tab.dataset.label;
+        screenLabel.textContent = tab.dataset.label;
+        productImage.style.opacity = '1';
+      }, 140);
+    }));
+    productImage.style.transition = 'opacity .18s ease';
+
+    const reveals = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: .1 });
+      reveals.forEach((item) => observer.observe(item));
+    } else {
+      reveals.forEach((item) => item.classList.add('visible'));
+    }
+  </script>
+</body>
+</html>
+
